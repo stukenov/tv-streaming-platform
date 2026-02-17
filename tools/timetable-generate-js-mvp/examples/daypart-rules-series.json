@@ -1,0 +1,22 @@
+{
+  "series": [
+    {
+      "name": "QazDrama",
+      "start_at": "20:00",
+      "episodes_per_slot": 2
+    },
+    {
+      "name": "SteppeDetective",
+      "start_at": "22:00",
+      "episodes_per_slot": 1
+    }
+  ],
+  "order": "SASC_EASC",
+  "loop": true,
+  "carry_over": true,
+  "no_skip_missing": true,
+  "fillers": {
+    "promo_pool": "PROMO_PRIMETIME",
+    "max_gap_sec": 90
+  }
+}

@@ -1,0 +1,67 @@
+qaztv.kz {
+        # API-запросы
+        # Upstream задаётся переменной окружения API_BACKEND_UPSTREAM (например, back-express:8001 или backend:8000)
+        @api path /api/*
+        reverse_proxy @api {$API_BACKEND_UPSTREAM:back-express:8001} {
+                header_up Host {host}
+                header_up X-Real-IP {remote}
+                header_up X-Forwarded-For {remote}
+                header_up X-Forwarded-Proto {scheme}
+                header_up X-Forwarded-Host {host}
+        }
+
+	# Проксируем Django admin под /admin/django/* на основном домене
+	# Переписываем путь c /admin/django/... на /admin/...
+	@admindjango path_regexp admindjango ^/admin/django(?P<rest>/.*)?$
+	route @admindjango {
+		rewrite * /admin{http.regexp.admindjango.rest}
+		reverse_proxy backend:8000
+	}
+
+	# Админские static-файлы Django
+	@admin_static path /static/*
+	reverse_proxy @admin_static backend:8000
+
+	# Медиа-файлы (uploads)
+	@media path /media/*
+	reverse_proxy @media backend:8000
+
+	# S3 API для загрузки файлов
+	@s3api path /s3/*
+	reverse_proxy @s3api seaweedfs-s3:8333 {
+		header_up Host {host}
+		header_up X-Real-IP {remote}
+		header_up X-Forwarded-For {remote}
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	# Остальное — на фронт (Next.js)
+	reverse_proxy frontend:3000
+}
+
+dash.qaztv.kz {
+
+	# Django backend для остальных запросов
+	reverse_proxy backend:8000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote}
+		header_up X-Forwarded-For {remote}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}
+
+
+stream.qaztv.kz {
+	reverse_proxy mediamtx:8888
+}
+
+hlsx.qaztv.kz {
+	reverse_proxy hlsx:8280 {
+		header_up Host {host}
+		header_up X-Real-IP {remote}
+		header_up X-Forwarded-For {remote}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}

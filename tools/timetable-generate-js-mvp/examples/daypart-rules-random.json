@@ -1,0 +1,13 @@
+{
+  "filters": {
+    "kind": ["movie", "clip", "documentary"],
+    "language": ["kk", "ru"],
+    "rating": ["G", "PG"],
+    "tags": ["kids", "family"]
+  },
+  "no_repeat_hours": 48,
+  "fillers": {
+    "promo_pool": "PROMO_KIDS",
+    "max_gap_sec": 120
+  }
+}
